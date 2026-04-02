@@ -1,0 +1,70 @@
+.hygramai_tittle {
+    color: black;
+    text-align: center;
+}
+.history_port {
+    height: 680px;
+    width: 350px;
+    background-color: rgb(235, 234, 234);
+    border: solid 1px black;
+    border-radius: 15px;
+}
+.chat_window {
+    height: 680px;
+    width: 1200px;
+    background-color: rgb(235, 234, 234);
+    border: solid 1px black;
+    border-radius: 15px;
+}
+.windows {
+    display: flex;
+    gap: 24px;
+}
+.CH {
+    text-align: center;
+}
+.chat_input {
+    padding: 15px;
+    border-radius: 15px;
+    width: 400px;
+    position: relative;
+    left: 360px;
+    top: 600px;
+}
+.send_button {
+    height: 40px;
+    width: 40px;
+    border-radius: 20px;
+    border: solid 1px black;
+    position: relative;
+    left: 370px;
+    top: 599px;
+}
+
+.send_button:hover {
+    cursor: pointer;
+    background-color: black;
+    color: white;
+}
+
+.for_googleacc_bubble {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    top: 25px;
+    padding: 0 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.google_bubble {
+    width: 32px;
+    height: 32px;
+    border: solid 2px black;
+    border-radius: 20px;
+}
+
+body {
+    overflow-y: hidden;
+}

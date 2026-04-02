@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up / Hygram AI</title>
+    <style>
+        body { background-color: rgb(228,228,228); font-family: sans-serif; }
+
+        .signupdiv { 
+            text-align: center;
+            margin-top: 50px; 
+        }
+
+        .updiv { 
+            max-width: 400px; 
+            margin: 50px auto; 
+            border: solid 0.3px black; 
+            background-color: white; 
+            border-radius: 6px; 
+            text-align: center; 
+            padding: 30px;
+        }
+
+        .inputs { 
+            display: block;
+            width: 80%; 
+            padding: 8px; 
+            border-radius: 5px; 
+            margin: 0 auto 15px auto;
+            border: solid 0.3px black;
+            box-sizing: border-box;
+        }
+
+        .gsu { 
+            cursor: pointer; 
+            padding: 15px; 
+            border: solid 0.3px black; 
+            border-radius: 5px; 
+            color: white; 
+            background-color: rgb(0,98,255); 
+            width: 80%; 
+        }
+        .gsu:hover { 
+            background-color: white; 
+            color: rgb(0,98,255); 
+        }
+
+        .join_button { 
+            cursor: pointer;
+            padding: 10px; 
+            width: 80%; 
+            margin-bottom: 10px; 
+            border-radius: 5px;
+            border: solid 0.3px black;
+            background-color: black;
+            color: white;
+            font-size: 15px;
+        }
+        .join_button:hover { 
+            background-color: white; 
+            color: black; 
+        }
+
+        .toggle_link {
+            cursor: pointer;
+            color: rgb(0,98,255);
+            text-decoration: underline;
+        }
+
+        /* Hide username field when in login mode */
+        #username_row { transition: all 0.2s; }
+    </style>
+</head>
+<body>
+
+    <div class="signupdiv">
+        <h1>Hygram AI</h1>
+    </div>
+
+    <div class="updiv">
+        <h2 id="form_title">Sign Up</h2>
+
+        <input class="inputs" type="email" id="email" placeholder="Email" required>
+
+        <!-- Username only shown during sign up -->
+        <div id="username_row">
+            <input class="inputs" type="text" id="username" placeholder="Username">
+        </div>
+
+        <input class="inputs" type="password" id="password" placeholder="Password" required>
+
+        <button class="join_button" id="main_button" onclick="handleSubmit()">Join</button>
+        <hr>
+        <p>or</p>
+
+        <!-- Toggle between sign up and log in -->
+        <p id="toggle_text">
+            Already have an account? 
+            <span class="toggle_link" onclick="toggleMode()">Log in</span>
+        </p>
+
+        <button onclick="signInWithGoogle()" class="gsu">Sign in with Google</button>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        const supabaseClient = supabase.createClient(
+            "https://ngeisdfwgjjxfqfudbao.supabase.co",
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5nZWlzZGZ3Z2pqeGZxZnVkYmFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwMjUyOTUsImV4cCI6MjA4OTYwMTI5NX0.WFI260jfI--MTTwBcLSbc_wKJmHxyu6Wdq0-cEshTBs"
+        );
+
+        // Track current mode: "signup" or "login"
+        let currentMode = "signup";
+
+        function toggleMode() {
+            if (currentMode === "signup") {
+                currentMode = "login";
+                document.getElementById("form_title").textContent = "Log In";
+                document.getElementById("main_button").textContent = "Log In";
+                document.getElementById("username_row").style.display = "none";
+                document.getElementById("toggle_text").innerHTML =
+                    `Don't have an account? <span class="toggle_link" onclick="toggleMode()">Sign up</span>`;
+            } else {
+                currentMode = "signup";
+                document.getElementById("form_title").textContent = "Sign Up";
+                document.getElementById("main_button").textContent = "Join";
+                document.getElementById("username_row").style.display = "block";
+                document.getElementById("toggle_text").innerHTML =
+                    `Already have an account? <span class="toggle_link" onclick="toggleMode()">Log in</span>`;
+            }
+        }
+
+        // Routes to the right function based on mode
+        function handleSubmit() {
+            if (currentMode === "signup") {
+                signUp();
+            } else {
+                logIn();
+            }
+        }
+
+        async function signUp() {
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+            const username = document.getElementById("username").value.trim();
+
+            if (!email || !password || !username) {
+                alert("Please fill in all fields!");
+                return;
+            }
+
+            const { error } = await supabaseClient.auth.signUp({
+                email: email,
+                password: password,
+                options: {
+                    data: { username: username }
+                }
+            });
+
+            if (error) {
+                alert("Error: " + error.message);
+            } else {
+                alert("Account created! Check your email to confirm, then log in.");
+                toggleMode(); // Switch to login mode after signing up
+            }
+        }
+
+        async function logIn() {
+            const email = document.getElementById("email").value.trim();
+            const password = document.getElementById("password").value;
+
+            if (!email || !password) {
+                alert("Please enter your email and password!");
+                return;
+            }
+
+            const { error } = await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            });
+
+            if (error) {
+                alert("Error: " + error.message);
+            } else {
+                // Redirect to main app after successful login
+                window.location.href = "https://ensarbotprogramer.github.io/Hygram-AI/index.html";
+            }
+        }
+
+        async function signInWithGoogle() {
+            const { error } = await supabaseClient.auth.signInWithOAuth({
+                provider: "google",
+                options: {
+                    redirectTo: "https://ensarbotprogramer.github.io/Hygram-AI/index.html"
+                }
+            });
+            if (error) alert("Error: " + error.message);
+        }
+
+        // If user is already logged in, skip this page
+        supabaseClient.auth.getUser().then(({ data: { user } }) => {
+            if (user) {
+                window.location.href = "https://ensarbotprogramer.github.io/Hygram-AI/index.html";
+            }
+        });
+    </script>
+</body>
+</html>
